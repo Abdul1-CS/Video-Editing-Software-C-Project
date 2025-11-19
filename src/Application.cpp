@@ -141,11 +141,30 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Circle", [this]() {
     // Set the transparency the the trackColor to 0 if it is outside of the circle
+    // screen goes from (0,1),(1,1),(1,0),(0,0) center is (.5,.5)
+    std::string code =
+    "vec2 center = vec2(.5,.5);\n"
+    "float radius = 0.4;\n"
+    "float dist = distance(pos, center);\n"
+    "if (dist > radius) {\n" //if outside of circle
+    "   trackColor.a = 0.0;\n" // removes pixels through alpha=0
+    "}\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
-
+ 
   filterPanel->addTextButton("Disolve", [this]() {
     // Set the transparency of the trackColor to disolve over time
+    std::string code =
+    //"trackColor.a *= (1.0-time)\n";
+    "float noise = fract(sin(dot(pos, vec2(12.9898, 78.233))) * 43758.5453);\n"
+    "if (time > noise) {\n"
+    "    trackColor.a = 0.0;\n"
+    "}\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
+ 
 
   filterPanel->addTextButton("Invert", [this]() {
     // Filter to invert colors.
