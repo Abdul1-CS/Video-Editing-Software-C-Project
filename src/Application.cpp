@@ -142,8 +142,14 @@ void Application::addFilters() {
     // Set the transparency of the trackColor to disolve over time
   });
 
-  filterPanel->addTextButton("Special", [this]() {
-    // Come up with your own filter.
+  filterPanel->addTextButton("Invert", [this]() {
+    // Filter to invert colors.
+    std::string code = 
+    "trackColor.r = (1.0 - trackColor.r);\n
+    trackColor.g = (1.0 - trackColor.g);\n
+    trackColor.b = (1.0 - trackColor.b);\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
 }
 
