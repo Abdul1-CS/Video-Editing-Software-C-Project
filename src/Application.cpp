@@ -123,11 +123,16 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
-    // Greyscale the image
+    std::string code = "float grey = dot(trackColor.rgb, vec3(0.299, 0.587, 0.144));\n"
+    "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
 
   filterPanel->addTextButton("Red", [this]() {
-    // Only show the red channel
+    std::string code = "trackColor = vec4(trackColor.r, 0.0, 0.0, trackColor.a);\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
 
   filterPanel->addTextButton("Chroma", [this]() {
