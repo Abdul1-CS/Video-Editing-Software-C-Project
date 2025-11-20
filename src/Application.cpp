@@ -124,9 +124,14 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("High", [this]() {
-    // Calculate a high threshold                   !!! used exact same code as low threshold but change it to high
+    // Calculate a high threshold  
+    std::string code =
+    "if (trackColor.r > 0.75) {\n"
+    "   trackColor = vec4(0, 0, 0, 0);\n"
+    "}\n";
     Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->highFilter); // highFilter instantiated as member variable in Application.h
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
     this->updateFilters();
   });
 
@@ -141,16 +146,12 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("Red", [this]() {
-<<<<<<< HEAD
-    std::string code = "trackColor = vec4(trackColor.r, 0.0, 0.0, trackColor.a);\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
-=======
     // Only show the red channel
+
+    // std::string code = "trackColor = vec4(trackColor.r, 0.0, 0.0, trackColor.a);\n";
     Track* track = this->timeline->getTrack(this->trackSelected);
     track->setFilter(this->redFilter);
     this->updateFilters();
->>>>>>> 50334c95851049b52d1fd51d52ab5977f726feb5
   });
 
   filterPanel->addTextButton("Chroma", [this]() {
@@ -217,7 +218,7 @@ void Application::addFilters() {
     Track* track = this->timeline->getTrack(this->trackSelected);
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
-    this->trackShader->update(this->trackFilters);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Special", [this]() {
