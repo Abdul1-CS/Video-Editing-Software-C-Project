@@ -124,14 +124,20 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("High", [this]() {
-    // Calculate a high threshold
+    // Calculate a high threshold                   !!! used exact same code as low threshold but change it to high
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    track->setFilter(this->highFilter); // highFilter instantiated as member variable in Application.h
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
     std::string code = "float grey = dot(trackColor.rgb, vec3(0.299, 0.587, 0.144));\n"
     "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Red", [this]() {
@@ -149,6 +155,18 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Chroma", [this]() {
     // Green screen effect
+    std::string code =
+      "float red = trackColor.r;\n"
+      "float green = trackColor.g;\n"
+      "float blue = trackColor.b;\n"
+      "if (green > red  && green > blue) {\n"
+      "   trackColor.a = 0.0;\n"
+      "}\n";
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Circle", [this]() {
@@ -161,8 +179,13 @@ void Application::addFilters() {
     "if (dist > radius) {\n" //if outside of circle
     "   trackColor.a = 0.0;\n" // removes pixels through alpha=0
     "}\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+    
+    // this->trackFilters[this->trackSelected] = code;
+    // this->trackShader->update(this->trackFilters);
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
  
   filterPanel->addTextButton("Disolve", [this]() {
@@ -173,10 +196,29 @@ void Application::addFilters() {
     "if (time > noise) {\n"
     "    trackColor.a = 0.0;\n"
     "}\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+    // this->trackFilters[this->trackSelected] = code;
+    // this->trackShader->update(this->trackFilters);
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
  
+  filterPanel->addTextButton("Invert", [this]() {
+    // Filter to invert colors.
+    std::string code = 
+    "trackColor.r = (1.0 - trackColor.r);\n"
+    "trackColor.g = (1.0 - trackColor.g);\n"
+    "trackColor.b = (1.0 - trackColor.b);\n";
+
+    // this->trackFilters[this->trackSelected] = code;
+    // this->trackShader->update(this->trackFilters);
+    
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->trackShader->update(this->trackFilters);
+  });
 
   filterPanel->addTextButton("Special", [this]() {
     // Come up with your own filter.
