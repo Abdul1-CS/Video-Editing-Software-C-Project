@@ -133,6 +133,8 @@ void Application::addFilters() {
     static GpuOnlyFilter filter(code);
     track->setFilter(filter);
     this->updateFilters();
+
+
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
@@ -154,7 +156,8 @@ void Application::addFilters() {
     this->updateFilters();
   });
 
-  filterPanel->addTextButton("Chroma", [this]() {
+  
+    filterPanel->addTextButton("Chroma", [this]() {
     // Green screen effect
     std::string code =
       "float red = trackColor.r;\n"
