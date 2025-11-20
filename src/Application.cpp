@@ -120,6 +120,13 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("High", [this]() {
     // Calculate a high threshold
+    std::string code =
+    "if (trackColor.r > 0.75) {\n"
+    "   trackColor = vec4(0, 0, 0, 0);\n"
+    "}\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
+
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
@@ -135,8 +142,18 @@ void Application::addFilters() {
     this->trackShader->update(this->trackFilters);
   });
 
-  filterPanel->addTextButton("Chroma", [this]() {
+  
+    filterPanel->addTextButton("Chroma", [this]() {
     // Green screen effect
+        std::string code =
+    "float red = trackColor.r;\n"
+    "float green = trackColor.g;\n"
+    "float blue = trackColor.b;\n"
+    "if (green > red  && green > blue) {\n"
+    "   trackColor.a = 0.0;\n"
+    "}\n";
+    this->trackFilters[this->trackSelected] = code;
+    this->trackShader->update(this->trackFilters);
   });
 
   filterPanel->addTextButton("Circle", [this]() {
