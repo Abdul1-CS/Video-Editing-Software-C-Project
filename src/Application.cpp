@@ -23,7 +23,7 @@
 
 namespace csci3081 {
 
-Application::Application() : blank(10,10), lowFilter(0.25*255) {
+Application::Application() : blank(10,10) {
 
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -44,7 +44,9 @@ Application::Application() : blank(10,10), lowFilter(0.25*255) {
   exportMenuModel = nullptr;
   exportMenuView = nullptr;
   exportMenuController = nullptr;
-
+  intensityMenuModel = nullptr;
+  intensityMenuView = nullptr;
+  intensityMenuController = nullptr;
   for (int y = 0; y < blank.getHeight(); y++) {
     for (int x = 0; x < blank.getWidth(); x++) {
       //blank.setPixel(x, y, Color(32, 32, 32, 255));
@@ -65,6 +67,9 @@ Application::~Application() {
   delete exportMenuView;
   delete exportMenuModel;
   delete exportFacade;
+  delete intensityMenuController;
+  delete intensityMenuView;
+  delete intensityMenuModel;
   delete trackVisualization;
   delete assetActionsPanel;
   delete trackActionsPanel;
@@ -115,13 +120,18 @@ void Application::addFilters() {
     this->updateFilters();
   });
 
-
-  filterPanel->addTextButton("Low", [this]() {
-    // Calculate a low threshold
+  filterPanel->addTextButton("Threshold", [this]() {
     Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->lowFilter);
+    track->setFilter(this->thresholdFilter);
     this->updateFilters();
   });
+
+  // filterPanel->addTextButton("Low", [this]() {
+  //   // Calculate a low threshold
+  //   Track* track = this->timeline->getTrack(this->trackSelected);
+  //   track->setFilter(this->lowFilter);
+  //   this->updateFilters();
+  // });
 
   filterPanel->addTextButton("High", [this]() {
     // Calculate a high threshold  
@@ -151,9 +161,17 @@ void Application::addFilters() {
     // Only show the red channel
 
     // std::string code = "trackColor = vec4(trackColor.r, 0.0, 0.0, trackColor.a);\n";
+
+        // Reset the filter
     Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->redFilter);
+
+    intensityMenuModel->setFilter(&this->redFilter);
+
+    redFilter.setIntensity(intensityMenuModel->getIntensity());
+    
+    track->setFilter(redFilter);
     this->updateFilters();
+
   });
 
   
@@ -236,6 +254,8 @@ void Application::updateFilters() {
       trackFilters.push_back(track->getFilter().GetGPUCode());
     }
     this->trackShader->update(trackFilters);
+    this->trackShader->use();
+
 }
 
 int Application::run(int argc, char *argv[]) {
@@ -289,7 +309,11 @@ int Application::run(int argc, char *argv[]) {
   const float VIEWPORT_WIDTH = 0.57;      // Viewport width (50%)
   const float VIEWPORT_HEIGHT = 0.57;     // Viewport height (50%)
   const float EXPORT_MENU_WIDTH = 0.08f;   // Right side export menu (15%)
+  const float EXPORT_MENU_HEIGHT = (VIEWPORT_HEIGHT/3.0)*2.0;  
   const float EXPORT_MENU_X = 0.92f;       // Export menu X position
+  const float INTENSITY_MENU_WIDTH = 0.08f;   // Right side export menu (15%)
+  const float INTENSITY_MENU_HEIGHT = VIEWPORT_HEIGHT/3.0;  
+  const float INTENSITY_MENU_X = 0.92f;       // Export menu X position
   const float TRACK_ACTIONS_WIDTH = 0.08f; // Left fuschia section (10%)
   const float TRACKS_Y = 0.62f;            // Tracks start at 62%
   const float TRACKS_HEIGHT = 0.38f;       // Tracks section height
@@ -302,18 +326,35 @@ int Application::run(int argc, char *argv[]) {
 
   Text viewportLabel("Viewport", Color(255, 255, 255, 255), 40);
   Image* viewportImage = viewportLabel.renderToImage();
-  labels.push_back(new Glyph(VIEWPORT_X + 0.02, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
+  labels.push_back(new Glyph(VIEWPORT_X + 0.03, 0.0, 0.1, TITLE_HEIGHT, *viewportImage));
   delete viewportImage;
 
   Text exportLabel("Export", Color(255, 255, 255, 255), 40);
   Image* exportImage = exportLabel.renderToImage();
-  labels.push_back(new Glyph(EXPORT_MENU_X - 0.01, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
+  labels.push_back(new Glyph(EXPORT_MENU_X - 0.005, 0.0, 0.09, TITLE_HEIGHT, *exportImage));
   delete exportImage;
+
+
+//GROUPED TOEGTHER TO MAKE A DOUBLE LINE
+  Text filterLabel("Filter", Color(255, 255, 255, 255), 30);
+  Image* filterImage = filterLabel.renderToImage();
+
+  Text intensityLabel("Intensity", Color(255, 255, 255, 255), 30);
+  Image* intensityImage = intensityLabel.renderToImage();
+
+
+  labels.push_back(new Glyph(INTENSITY_MENU_X-0.005, 0.42, 0.09, TITLE_HEIGHT, *filterImage));
+  labels.push_back(new Glyph(INTENSITY_MENU_X - 0.005, 0.45, 0.09, TITLE_HEIGHT, *intensityImage));
+
+  delete filterImage;
+  delete intensityImage;
+
 
   Text tracksLabel("Tracks", Color(255, 255, 255, 255), 40);
   Image* tracksImage = tracksLabel.renderToImage();
   labels.push_back(new Glyph(TRACK_ACTIONS_WIDTH + 0.02, TRACKS_Y, 0.1, 0.05, *tracksImage));
   delete tracksImage;
+
 
   // Create thumbnail buttons in ASSET AREA (blue section)
   for (int i = 0; i < assets.size(); i++) {
@@ -561,7 +602,7 @@ int Application::run(int argc, char *argv[]) {
     EXPORT_MENU_X,
     TITLE_HEIGHT,
     EXPORT_MENU_WIDTH,
-    VIEWPORT_HEIGHT,
+    VIEWPORT_HEIGHT-INTENSITY_MENU_HEIGHT,
     exportMenuModel
   );
   exportMenuController = new ExportMenuController(
@@ -579,9 +620,42 @@ int Application::run(int argc, char *argv[]) {
 
   // Set timeline for video export
   exportMenuModel->setTimeline(timeline);
-
+  
   // Update view to create UI buttons now that controller is set
   exportMenuView->update();
+
+  // Create INTENSITY MENU (MVC pattern on right side)
+  intensityMenuModel = new IntensityMenuModel();
+  intensityMenuView = new IntensityMenuView(
+    INTENSITY_MENU_X,
+    0.5f,
+    INTENSITY_MENU_WIDTH,
+    0.05, //height
+    intensityMenuModel
+  );
+  intensityMenuController = new IntensityMenuController(
+    intensityMenuModel,
+    intensityMenuView
+  );
+  intensityMenuView->setController(intensityMenuController);
+  intensityMenuController->setOnIntensityChangedCallback([this]() {
+    this->updateFilters(); 
+  });
+  intensityMenuView->update();
+
+  intensityPanel = new ButtonPanel(
+    0.0f,
+    0.50f,  
+    INTENSITY_MENU_WIDTH,
+    INTENSITY_MENU_HEIGHT,
+    // Color(80, 80, 80, 255),
+    Color(100, 50, 100, 255),  
+    ButtonPanel::LayoutDirection::HORIZONTAL
+  );
+  
+  intensityPanel->addTextButton("-", [this]() { intensityMenuModel->decreaseIntensity(5); });
+  intensityPanel->addTextButton("+", [this]() { intensityMenuModel->increaseIntensity(5); });
+
 
   // Create video frame (viewport - red section)
   const Image &image = assets[0]->getFrame();
@@ -755,6 +829,10 @@ int Application::run(int argc, char *argv[]) {
       if (exportMenuView) {
         exportMenuView->draw();
       }
+
+      if (intensityMenuView) {
+        intensityMenuView->draw();
+      }
     }
 
     window->swapBuffers();
@@ -853,9 +931,24 @@ void Application::onMouseMove(float x, float y) {
     }
   }
 
+    // Handle intensity panel buttons
+  if (intensityPanel) {
+    for (Button* btn : intensityPanel->getButtons()) {
+      if (btn->contains(x, y)) {
+        btn->setHighlighted(true);
+      } else {
+        btn->setHighlighted(false);
+      }
+    }
+  }
+
   // Handle export menu mouse move
   if (exportMenuController) {
     exportMenuController->onMouseMove(x, y);
+  }
+
+  if (intensityMenuController) {
+    intensityMenuController->onMouseMove(x, y);
   }
 }
 
@@ -993,6 +1086,23 @@ void Application::onMouseClick(int button, int action, int mods) {
         btn->setClicked(false);
       }
     }
+  }
+
+  // if (intensityPanel) {
+  //   for (Button* btn : intensityPanel->getButtons()) {
+  //     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+  //       if (btn->isHighlighted()) {
+  //         btn->setClicked(true);
+  //         btn->onClick();
+  //       }
+  //     }
+  //     if (action == GLFW_RELEASE) {
+  //       btn->setClicked(false);
+  //     }
+  //   }
+  // }
+  if (intensityMenuController) {
+    intensityMenuController->onMouseClick(button, action, mods);
   }
 
   // Handle export menu mouse click

@@ -31,7 +31,8 @@ void ExportMenuView::createUI() {
 
   float buttonHeight = 0.04f;
   float buttonSpacing = 0.01f;
-  float startY = y + 0.08f;  // Leave space for title
+  float startY = y + 0.06f;  // Leave space for title
+  float lastButtonY = startY;
 
   for (size_t i = 0; i < formats.size(); ++i) {
     ExportFormat format = formats[i];
@@ -56,6 +57,7 @@ void ExportMenuView::createUI() {
     }
 
     float buttonY = startY + i * (buttonHeight + buttonSpacing);
+    lastButtonY = buttonY;  
 
     TextButton* button = new TextButton(
       x + 0.01f,
@@ -77,8 +79,11 @@ void ExportMenuView::createUI() {
   }
 
   // Create export buttons at bottom
-  float exportVideoButtonY = y + h - 2 * buttonHeight - 2 * buttonSpacing - 0.01f;
-  float exportButtonY = y + h - buttonHeight - 0.01f;
+  // float exportVideoButtonY = y + h - 2 * buttonHeight - 2 * buttonSpacing - 0.01f;
+  // float exportButtonY = y + h - buttonHeight - 0.01f;
+
+  float exportVideoButtonY = lastButtonY + buttonHeight + 0.01f;
+  float exportButtonY = exportVideoButtonY + buttonHeight + 0.01f;
 
   // Export Video button (for composited timeline)
   TextButton* exportVideoButton = new TextButton(

@@ -50,7 +50,7 @@ enable_testing()
 
 # Collect library sources (everything except main.cpp for test executable)
 file(GLOB_RECURSE VideoEditor_LIB_SRC
-     "src/*.cpp"
+     "src/**/*.cpp"
      "lib/*.cpp"
      "lib/glad/*.c"
 )

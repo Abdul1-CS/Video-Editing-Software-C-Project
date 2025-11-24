@@ -249,13 +249,13 @@ TEST_F(FilterTest, ThresholdFilterCustomThreshold) {
     EXPECT_EQ(greenPixel.blue(), 255);
 }
 
-TEST_F(FilterTest, ThresholdFilterGetSetThreshold) {
+TEST_F(FilterTest, ThresholdFilterGetSetIntensity) {
     ThresholdFilter filter(128);
 
-    EXPECT_EQ(filter.getThreshold(), 128);
+    EXPECT_EQ(filter.getIntensity(), 128);
 
-    filter.setThreshold(200);
-    EXPECT_EQ(filter.getThreshold(), 200);
+    filter.setIntensity(200);
+    EXPECT_EQ(filter.getIntensity(), 200);
 }
 
 TEST_F(FilterTest, ThresholdFilterBinaryOutput) {

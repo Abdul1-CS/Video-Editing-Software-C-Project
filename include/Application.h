@@ -10,6 +10,9 @@
 #include "ui/export/ExportMenuModel.h"
 #include "ui/export/ExportMenuView.h"
 #include "ui/export/ExportMenuController.h"
+#include "ui/intensity/IntensityMenuModel.h"
+#include "ui/intensity/IntensityMenuView.h"
+#include "ui/intensity/IntensityMenuController.h"
 #include "ui/TrackVisualization.h"
 #include "timeline/Timeline.h"
 #include <chrono>
@@ -65,6 +68,7 @@ private:
   // New UI components
   ButtonPanel* assetActionsPanel;
   ButtonPanel* trackActionsPanel;
+  ButtonPanel* intensityPanel;
   ButtonPanel* filterPanel;
   TrackVisualization* trackVisualization;
 
@@ -73,6 +77,11 @@ private:
   ExportMenuModel* exportMenuModel;
   ExportMenuView* exportMenuView;
   ExportMenuController* exportMenuController;
+
+  // Intensity menu (MVC pattern)
+  IntensityMenuModel* intensityMenuModel;
+  IntensityMenuView* intensityMenuView;
+  IntensityMenuController* intensityMenuController;
 
   // Video playback members
   VideoReaderState video_state;
@@ -84,7 +93,7 @@ private:
   double frame_rate = 30.0; // Default frame rate
 
   // Filters
-  ThresholdFilter lowFilter;
+  ThresholdFilter thresholdFilter;
   RedFilter redFilter;
 };
 

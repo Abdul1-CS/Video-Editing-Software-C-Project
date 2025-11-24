@@ -8,13 +8,29 @@ namespace csci3081 {
 
 class ThresholdFilter : public SimpleFilter {
 public:
-  ThresholdFilter(int threshold = 128) : thresholdValue(threshold) {}
+  ThresholdFilter(int intensity = 50) : intensity(intensity) {}
 
-  int getThreshold() const { return thresholdValue; }
-  void setThreshold(int threshold) { thresholdValue = threshold; }
+
+  // all intensity stuff
+  bool hasIntensity() const { return true; }
+  int getIntensity() const { return intensity; }
+
+  void setIntensity(int value) {
+    if (value < 0) {
+      intensity = 0;
+    } else if (value > 100) {
+      intensity = 100;
+    } else {
+      intensity = value;
+    }
+  }
+  // int getThreshold() const { return intensity; }
+  // void setThreshold(int intensity) {         
+  //   intensity = (std::clamp(intensity, 0, 100)/100)/255;
+  // }
 
   std::string GetGPUCode() const { 
-    float val = 1.0 * thresholdValue / 255.0;
+    float val = (intensity/100.0);
     
     std::string code = 
     "if (trackColor.r < " + std::to_string(val) + ") {\n"
@@ -27,7 +43,9 @@ public:
 protected:
   virtual Color applyAtPixel(const Color& color) const override {
     int luminance = color.getLuminance();
-    if (luminance < thresholdValue) {
+    int thresholdVal = static_cast<int>(intensity * 255 / 100.0f); 
+
+    if (luminance < thresholdVal) {
       return Color(0, 0, 0, 0);
     } else {
       return color;
@@ -35,7 +53,7 @@ protected:
   }
 
 private:
-  int thresholdValue;
+  int intensity; //0-100 sacled to threshold value
 };
 
 } // namespace csci3081
