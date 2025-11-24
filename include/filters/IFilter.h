@@ -23,6 +23,9 @@ public:
 
     virtual std::string GetGPUCode() const { return ""; }
 
+    virtual bool hasIntensity() const = 0;
+    virtual int getIntensity() const = 0;
+    virtual void setIntensity(int intensity) = 0;
     /**
      * @brief Apply the filter to an image
      *
@@ -42,6 +45,9 @@ public:
         return none;
     }
     void Apply(const Image& original, Image& filtered) const {}
+    bool hasIntensity() const override { return false; }
+    int getIntensity() const override { return 0; }
+    void setIntensity(int intensity) override {}
 };
 
 class GpuOnlyFilter : public IFilter {
@@ -49,9 +55,22 @@ public:
     GpuOnlyFilter(const std::string& code) : code(code) {}
     std::string GetGPUCode() const { return code; }
     void Apply(const Image& original, Image& filtered) const {}
+    bool hasIntensity() const override { return true; }
+    int getIntensity() const override { return intensity; }
+
+    void setIntensity(int value) override {
+        if (value < 0) {
+        intensity = 0;
+        } else if (value > 100) {
+        intensity = 100;
+        } else {
+        intensity = value;
+        }
+    }
 
 private:
     std::string code;
+    int intensity;
 };
 
 } // namespace csci3081

@@ -7,6 +7,20 @@ namespace csci3081 {
 
 class MeanBlurFilter : public IFilter {
 public:
+  MeanBlurFilter() : intensity(50) {}
+  // all intensity stuff
+  bool hasIntensity() const { return true; }
+  int getIntensity() const { return intensity; }
+  void setIntensity(int value) {
+    if (value < 0) {
+      intensity = 0;
+    } else if (value > 100) {
+      intensity = 100;
+    } else {
+      intensity = value;
+    }
+  }
+
   virtual void Apply(const Image& original, Image& filtered) const override {
     filtered = original;
     for (int x = 0; x < original.getWidth(); ++x) {
@@ -21,6 +35,9 @@ public:
       }
     }
   }
+
+private:
+  int intensity;
 };
 
 } // namespace csci3081
