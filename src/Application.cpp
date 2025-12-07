@@ -148,12 +148,17 @@ void Application::addFilters() {
   });
 
   filterPanel->addTextButton("Greyscale", [this]() {
-    std::string code = "float grey = dot(trackColor.rgb, vec3(0.299, 0.587, 0.144));\n"
-    "trackColor = vec4(grey, grey, grey, trackColor.a);\n";
+    //std::string code = "float grey = dot(trackColor.rgb, vec3(0.299, 0.587, 0.144));\n"
+    //"trackColor = vec4(grey, grey, grey, trackColor.a);\n";
 
     Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
+    //static GpuOnlyFilter filter(code);
+    
+    intensityMenuModel->setFilter(&this->greyscaleFilter);
+
+    greyscaleFilter.setIntensity(intensityMenuModel->getIntensity());
+
+    track->setFilter(greyscaleFilter);
     this->updateFilters();
   });
 
@@ -168,6 +173,10 @@ void Application::addFilters() {
     intensityMenuModel->setFilter(&this->redFilter);
 
     redFilter.setIntensity(intensityMenuModel->getIntensity());
+
+    // Reset the intensity
+    //redFilter.setIntensity(50);
+    //intensityMenuModel->setFilter(&this->redFilter);
     
     track->setFilter(redFilter);
     this->updateFilters();
@@ -242,9 +251,6 @@ void Application::addFilters() {
     this->updateFilters();
   });
 
-  filterPanel->addTextButton("Special", [this]() {
-    // Come up with your own filter.
-  });
 }
 
 void Application::updateFilters() {
@@ -694,10 +700,9 @@ int Application::run(int argc, char *argv[]) {
       glfwSetWindowShouldClose(window->getWindow(), true);
     }
 
-    double timeSinceStart = 0.0;
+    double timeSinceStart = timeline->getCurrentTime();
     if (is_playing) {
-      std::chrono::steady_clock::time_point currentTime =
-          std::chrono::steady_clock::now();
+      auto currentTime = std::chrono::steady_clock::now();
       timeSinceStart =
           std::chrono::duration<double>(currentTime - startPlayTime).count();
 

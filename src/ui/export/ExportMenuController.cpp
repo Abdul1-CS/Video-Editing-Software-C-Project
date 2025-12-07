@@ -60,6 +60,28 @@ void ExportMenuController::onExportClicked() {
     return;
   }
 
+  Timeline* timeline = model->getTimeline();
+  if (timeline && timeline->getTrackCount() > 0 && timeline->getTotalDuration() > 0.0){
+
+    ExportSettings settings = model->getSettings();
+    std::string filename = model->getFilename();
+
+    // Note: I picked this resolution, you guys can customize it!
+    int width = 640;
+    int height = 480;
+
+    bool succeeded = facade->exportTimeline(timeline, filename, settings, width, height);
+
+    if (succeeded){
+      std::cout << "Export successful: " << filename << std::endl;
+    }
+
+    else {
+      std::cerr << "Export failed: " << facade->getLastError() << std::endl;
+    }
+    return;
+  }
+
   // Create and execute export command
   ExportAssetCommand* command = new ExportAssetCommand(
     facade,
