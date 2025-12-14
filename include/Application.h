@@ -22,6 +22,8 @@
 #include "filters/GreyscaleFilter.h"
 #include "filters/BrightFilter.h"
 #include "filters/CircleFilter.h"
+#include "filters/ChromaFilter.h"
+
 
 namespace csci3081 {
 
@@ -101,6 +103,7 @@ private:
   GreyscaleFilter greyscaleFilter;
   BrightFilter brightFilter;
   CircleFilter circleFilter;
+  ChromaFilter chromaFilter;
 };
 
 } // namespace csci3081
