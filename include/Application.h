@@ -20,6 +20,7 @@
 #include "filters/ThresholdFilter.h"
 #include "filters/RedFilter.h"
 #include "filters/GreyscaleFilter.h"
+#include "filters/ChromaFilter.h"
 
 namespace csci3081 {
 
@@ -97,6 +98,7 @@ private:
   ThresholdFilter thresholdFilter;
   RedFilter redFilter;
   GreyscaleFilter greyscaleFilter;
+  ChromaFilter chromaFilter;
 };
 
 } // namespace csci3081
