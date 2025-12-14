@@ -38,7 +38,7 @@ protected:
 
   virtual Color applyAtPixel(const Color& color) const override {
     float scaledIntensity = static_cast<float>(intensity) / 100.0f;
-    float red = color.red() * (1 - scaledIntensity) + 1.0 * scaledIntensity;
+    float red = color.red() * (1 - scaledIntensity) + 255.0f * scaledIntensity;
     float green = color.green() * (1 - scaledIntensity);
     float blue = color.blue() * (1 - scaledIntensity);
     return Color(red, green, blue, color.alpha());
