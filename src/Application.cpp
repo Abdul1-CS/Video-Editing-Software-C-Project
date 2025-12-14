@@ -97,17 +97,13 @@ void Application::addFilters() {
     this->updateFilters();
   });
 
-  filterPanel->addTextButton("Bright", [this]() {
-    // Calculate brighten the entire image
-    std::string code =
-    "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
-    "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
-
+filterPanel->addTextButton("Bright", [this]() {
     Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
+    intensityMenuModel->setFilter(&this->brightFilter);
+    brightFilter.setIntensity(intensityMenuModel->getIntensity());
+    track->setFilter(brightFilter);
     this->updateFilters();
-  });
+});;
 
   filterPanel->addTextButton("Gradient", [this]() {
     // Draw a color gradient
@@ -215,24 +211,17 @@ void Application::addFilters() {
     
   // });
 
-  filterPanel->addTextButton("Circle", [this]() {
-    // Set the transparency the the trackColor to 0 if it is outside of the circle
-    // screen goes from (0,1),(1,1),(1,0),(0,0) center is (.5,.5)
-    std::string code =
-    "vec2 center = vec2(.5,.5);\n"
-    "float radius = 0.4;\n"
-    "float dist = distance(pos, center);\n"
-    "if (dist > radius) {\n" //if outside of circle
-    "   trackColor.a = 0.0;\n" // removes pixels through alpha=0
-    "}\n";
-    
-    // this->trackFilters[this->trackSelected] = code;
-    // this->trackShader->update(this->trackFilters);
+filterPanel->addTextButton("Circle", [this]() {
     Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
+    
+    intensityMenuModel->setFilter(&this->circleFilter);
+    
+    circleFilter.setIntensity(intensityMenuModel->getIntensity());
+    
+    track->setFilter(circleFilter);
+
     this->updateFilters();
-  });
+});
  
   filterPanel->addTextButton("Disolve", [this]() {
     // Set the transparency of the trackColor to disolve over time
