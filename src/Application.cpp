@@ -183,22 +183,37 @@ void Application::addFilters() {
 
   });
 
-  
-    filterPanel->addTextButton("Chroma", [this]() {
-    // Green screen effect
-    std::string code =
-      "float red = trackColor.r;\n"
-      "float green = trackColor.g;\n"
-      "float blue = trackColor.b;\n"
-      "if (green > red  && green > blue) {\n"
-      "   trackColor.a = 0.0;\n"
-      "}\n";
+  filterPanel->addTextButton("Chroma", [this]() {
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
-    this->updateFilters();
-  });
+  Track* track = this->timeline->getTrack(this->trackSelected);
+
+  // Hook up the intensity slider to Chroma
+  intensityMenuModel->setFilter(&this->chromaFilter);
+
+  // Apply current slider value as threshold
+  chromaFilter.setIntensity(intensityMenuModel->getIntensity());
+
+  // Set the filter on the track
+  track->setFilter(chromaFilter);
+
+  this->updateFilters();
+});
+    // filterPanel->addTextButton("Chroma", [this]() {
+    // Green screen effect
+    // std::string code =
+    //   "float red = trackColor.r;\n"
+    //   "float green = trackColor.g;\n"
+    //   "float blue = trackColor.b;\n"
+    //   "if (green > red  && green > blue) {\n"
+    //   "   trackColor.a = 0.0;\n"
+    //   "}\n";
+
+    // Track* track = this->timeline->getTrack(this->trackSelected);
+    // static GpuOnlyFilter filter(code);
+    // track->setFilter(filter);
+    // this->updateFilters();
+    
+  // });
 
   filterPanel->addTextButton("Circle", [this]() {
     // Set the transparency the the trackColor to 0 if it is outside of the circle
