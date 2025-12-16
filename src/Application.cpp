@@ -116,11 +116,21 @@ filterPanel->addTextButton("Bright", [this]() {
     this->updateFilters();
   });
 
+  // filterPanel->addTextButton("Threshold", [this]() {
+  //   Track* track = this->timeline->getTrack(this->trackSelected);
+  //   track->setFilter(this->thresholdFilter);
+  //   this->updateFilters();
+  // });
+
   filterPanel->addTextButton("Threshold", [this]() {
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->thresholdFilter);
-    this->updateFilters();
-  });
+
+  Track* track = this->timeline->getTrack(this->trackSelected);
+  intensityMenuModel->setFilter(&this->thresholdFilter);
+  thresholdFilter.setIntensity(intensityMenuModel->getIntensity());
+  track->setFilter(thresholdFilter);
+
+  this->updateFilters();
+});
 
   // filterPanel->addTextButton("Low", [this]() {
   //   // Calculate a low threshold
@@ -182,34 +192,13 @@ filterPanel->addTextButton("Bright", [this]() {
   filterPanel->addTextButton("Chroma", [this]() {
 
   Track* track = this->timeline->getTrack(this->trackSelected);
-
-  // Hook up the intensity slider to Chroma
   intensityMenuModel->setFilter(&this->chromaFilter);
-
-  // Apply current slider value as threshold
   chromaFilter.setIntensity(intensityMenuModel->getIntensity());
-
-  // Set the filter on the track
   track->setFilter(chromaFilter);
 
   this->updateFilters();
 });
-    // filterPanel->addTextButton("Chroma", [this]() {
-    // Green screen effect
-    // std::string code =
-    //   "float red = trackColor.r;\n"
-    //   "float green = trackColor.g;\n"
-    //   "float blue = trackColor.b;\n"
-    //   "if (green > red  && green > blue) {\n"
-    //   "   trackColor.a = 0.0;\n"
-    //   "}\n";
 
-    // Track* track = this->timeline->getTrack(this->trackSelected);
-    // static GpuOnlyFilter filter(code);
-    // track->setFilter(filter);
-    // this->updateFilters();
-    
-  // });
 
 filterPanel->addTextButton("Circle", [this]() {
     Track* track = this->timeline->getTrack(this->trackSelected);
