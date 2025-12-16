@@ -23,6 +23,7 @@
 #include "filters/BrightFilter.h"
 #include "filters/CircleFilter.h"
 #include "filters/ChromaFilter.h"
+#include "filters/ThresholdFilter.h"
 
 
 namespace csci3081 {
