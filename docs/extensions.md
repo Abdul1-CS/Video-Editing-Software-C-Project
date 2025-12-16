@@ -1,9 +1,9 @@
-Authors: 
-Red Hot C++ peppers 
-Sakif Khan 
-Gavin Rose 
-Abdul Adboullah 
-Hassan Fares 
+Authors:  <br>
+Red Hot C++ peppers  <br>
+Sakif Khan <br>
+Gavin Rose  <br>
+Abdul Adboullah  <br>
+Hassan Fares  <br>
 
 Overview 
 Our project implemented new customizable filters to the program. These filters can be used to alter images and videos, which can be exported and saved in different video or image formats. Additionally to add to user experience we implemented new UI elements in the form of 'filter intensity' buttons which can be used to change how prominant a specific filter is. 
